@@ -57,6 +57,8 @@ const runEl = $("run");
 const examplesEl = $("examples");
 const stdoutEl = $("stdout");
 const stderrEl = $("stderr");
+const traceEl = $("trace");
+const debugEl = $("debug");
 const statusEl = $("status");
 const themeEl = $("theme");
 
@@ -96,6 +98,7 @@ function setStatus(text, bad = false) {
 function clearOutput() {
     stdoutEl.textContent = "";
     stderrEl.textContent = "";
+    traceEl.hidden = true;
 }
 
 function openExample(name) {
@@ -150,6 +153,7 @@ systemDark.addEventListener("change", showTheme);
 
 let worker = null;
 let running = false;
+let debugging = false;
 let startedAt = 0;
 
 function spawnWorker() {
@@ -177,6 +181,8 @@ function spawnWorker() {
         const elapsed = Math.max(1, Math.round(performance.now() - startedAt));
         stdoutEl.textContent = message.stdout;
         stderrEl.textContent = message.stderr;
+        traceEl.textContent = message.debug;
+        traceEl.hidden = !message.debug;
         setStatus(message.ok ? `Finished in ${elapsed} ms` : "Error", !message.ok);
     });
 }
@@ -200,8 +206,16 @@ function runProgram() {
     setStatus("Running");
     clearOutput();
     startedAt = performance.now();
-    worker.postMessage(sourceEl.value);
+    worker.postMessage({ source: sourceEl.value, debug: debugging });
 }
+
+// Debug also shows the bytecode and every step the virtual machine takes
+debugEl.addEventListener("click", () => {
+    debugging = !debugging;
+    debugEl.setAttribute("aria-pressed", debugging);
+    if (!debugging) traceEl.hidden = true;
+    else if (!running && !runEl.disabled) runProgram();
+});
 
 runEl.title = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ Return" : "Ctrl + Enter";
 runEl.addEventListener("click", runProgram);

@@ -47,5 +47,5 @@ jobs:
       - name: Build as Cloudflare Pages does
         run: bash build.sh
 
-      - name: Check the output
-        run: test -s web/pkg/arc.js && test -s web/pkg/arc_bg.wasm
+      - name: Run a program in the built playground
+        run: node smoke-test.mjs

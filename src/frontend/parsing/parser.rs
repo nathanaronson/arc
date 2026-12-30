@@ -4,7 +4,6 @@ use crate::runtime::{ArcError, Function, FunctionType, Value};
 use std::collections::HashMap;
 use std::mem;
 
-#[cfg(debug_assertions)]
 use crate::bytecode::Disassembler;
 
 macro_rules! rule {
@@ -168,16 +167,13 @@ impl<'source> Parser<'source> {
     fn end_compiler(&mut self) -> Function {
         self.emit_return();
         let function = self.compiler.function.clone();
-        #[cfg(debug_assertions)]
-        {
-            if !self.had_error {
-                let disassembler = Disassembler::new(&self.compiler.function.chunk);
-                let name = match &function.name {
-                    s if s.is_empty() => "<script>",
-                    _ => &self.compiler.function.name,
-                };
-                disassembler.disassemble_chunk(name);
-            }
+        if crate::output::debugging() && !self.had_error {
+            let disassembler = Disassembler::new(&self.compiler.function.chunk);
+            let name = match &function.name {
+                s if s.is_empty() => "<script>",
+                _ => &self.compiler.function.name,
+            };
+            disassembler.disassemble_chunk(name);
         }
         self.pop_compiler();
         function
