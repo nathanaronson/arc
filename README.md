@@ -33,4 +33,6 @@ Then open <http://localhost:8000> in your browser.
 
 ## Live Playground
 
-Currently hosted on my personal website: [https://seas.upenn.edu/~narons/arc/](https://seas.upenn.edu/~narons/arc/).
+[arc.nathanaronson.com](https://arc.nathanaronson.com)
+
+It is hosted on Cloudflare Pages, which runs `bash build.sh` and publishes the `web` folder on every push to `master`.
