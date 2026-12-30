@@ -268,19 +268,13 @@ impl<'source> Parser<'source> {
     }
 
     fn named_variable(&mut self, name: Token, can_assign: bool) {
-        let get_op;
-        let set_op;
-        match self.resolve_local(&name) {
-            Some(arg) => {
-                get_op = Instruction::GetLocal(arg);
-                set_op = Instruction::SetLocal(arg);
-            }
+        let (get_op, set_op) = match self.resolve_local(&name) {
+            Some(arg) => (Instruction::GetLocal(arg), Instruction::SetLocal(arg)),
             None => {
                 let arg = self.identifier_constant(name);
-                get_op = Instruction::GetGlobal(arg);
-                set_op = Instruction::SetGlobal(arg);
+                (Instruction::GetGlobal(arg), Instruction::SetGlobal(arg))
             }
-        }
+        };
 
         if can_assign && self.matches(TokenType::Equal) {
             self.expression();
