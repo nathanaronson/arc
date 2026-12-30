@@ -7,11 +7,12 @@ const ready = init().then(
 
 onmessage = async (event) => {
     await ready;
-    const result = run(event.data);
+    const result = run(event.data.source, event.data.debug);
     postMessage({
         type: "result",
         ok: result.ok,
         stdout: result.stdout,
         stderr: result.stderr,
+        debug: result.debug,
     });
 };

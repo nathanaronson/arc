@@ -24,6 +24,7 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 
 body {
@@ -40,16 +41,7 @@ body {
 
 header { display: flex; align-items: center; gap: 4px; }
 
-h1 {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 auto 0 0;
-    font: 700 34px/1 "Barlow Condensed", "Arial Narrow", sans-serif;
-}
-h1 svg { width: 40px; height: 40px; }
-h1 rect { fill: var(--act); }
-h1 path { fill: none; stroke: var(--act-ink); stroke-width: 8; stroke-linecap: round; }
+h1 { margin: 0 auto 0 0; font: 700 38px/44px "Barlow Condensed", "Arial Narrow", sans-serif; }
 
 button {
     font: 600 16px/1 Barlow, system-ui, sans-serif;
@@ -101,11 +93,16 @@ main {
 .fn { color: var(--builtin); }
 .com { color: var(--soft); }
 
-.output { overflow: auto; padding: 14px 18px 18px; }
-#status { margin: 0 0 8px; color: var(--soft); font-size: 15px; }
+.output { overflow: auto; padding: 8px 18px 18px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+#status { margin: 0; color: var(--soft); font-size: 15px; }
+#debug { flex: none; margin-right: -10px; padding: 0 14px; background: none; color: var(--soft); font-size: 15px; }
+#debug:hover { color: var(--ink); }
+#debug[aria-pressed="true"] { background: var(--tile); color: var(--ink); }
 #status.bad { color: var(--error); }
 .output pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 #stderr { color: var(--error); }
+.output #trace { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--tile); overflow-x: auto; white-space: pre; font-size: 13px; line-height: 1.55; color: var(--soft); }
 
 footer { color: var(--soft); font-size: 14px; }
 footer a { color: inherit; text-underline-offset: 3px; }
@@ -120,7 +117,7 @@ footer a { color: inherit; text-underline-offset: 3px; }
     .output { grid-row: 3; }
     #run { grid-row: 4; width: 100%; min-height: 52px; }
     /* 16px keeps iPhones from zooming in when the editor is tapped */
-    #gutter, #colors, #source, .output pre { font-size: 16px; }
+    #gutter, #colors, #source, #stdout, #stderr { font-size: 16px; }
     #gutter { width: 44px; }
     footer { text-align: center; }
 }

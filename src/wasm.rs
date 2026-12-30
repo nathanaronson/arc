@@ -6,6 +6,7 @@ pub struct RunResult {
     ok: bool,
     stdout: String,
     stderr: String,
+    debug: String,
 }
 
 #[wasm_bindgen]
@@ -24,14 +25,25 @@ impl RunResult {
     pub fn stderr(&self) -> String {
         self.stderr.clone()
     }
+
+    #[wasm_bindgen(getter)]
+    pub fn debug(&self) -> String {
+        self.debug.clone()
+    }
 }
 
 /// Compiles and runs an Arc program in a fresh VM, returning captured output.
+/// With `debug`, that includes the bytecode and a trace of every instruction.
 #[wasm_bindgen]
-pub fn run(source: &str) -> RunResult {
-    output::start_capture();
+pub fn run(source: &str, debug: bool) -> RunResult {
+    output::start_capture(debug);
     let mut vm = VM::new();
     let ok = vm.interpret(source).is_ok();
-    let (stdout, stderr) = output::take_capture();
-    RunResult { ok, stdout, stderr }
+    let captured = output::take_capture();
+    RunResult {
+        ok,
+        stdout: captured.out,
+        stderr: captured.err,
+        debug: captured.debug,
+    }
 }

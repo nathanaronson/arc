@@ -1,10 +1,8 @@
-use crate::bytecode::{Chunk, Instruction};
+use crate::bytecode::{Chunk, Disassembler, Instruction};
 use crate::frontend::{Compiler, Parser};
+use crate::output;
 use crate::runtime::{ArcError, CallFrame, Closure, Native, Value};
 use std::collections::{HashMap, hash_map::Entry};
-
-#[cfg(debug_assertions)]
-use crate::bytecode::Disassembler;
 
 pub struct VM {
     frames: Vec<CallFrame>,
@@ -52,15 +50,14 @@ impl VM {
         loop {
             let instruction = *self.chunk_ref().get_instruction(self.get_frame_ref().ip);
 
-            #[cfg(debug_assertions)]
-            {
+            if output::debugging() {
                 let disassembler = Disassembler::new(self.chunk_ref());
 
-                print!("          ");
+                let mut stack = String::from("          ");
                 for value in self.stack.iter() {
-                    print!("[ {:?} ]", value);
+                    stack.push_str(&format!("[ {:?} ]", value));
                 }
-                println!();
+                output::debug(&(stack + "\n"));
 
                 disassembler.disassemble_instruction(self.get_frame_ref().ip, &instruction);
             }
@@ -221,14 +218,14 @@ impl VM {
     }
 
     fn runtime_error(&mut self, message: &str) -> Result<(), ArcError> {
-        crate::output::err(&format!("{}\n", message));
+        output::err(&format!("{}\n", message));
 
         for frame in self.frames.iter().rev() {
             let line = frame.closure.function.chunk.get_line(frame.ip - 1);
-            crate::output::err(&format!("[line {}] in ", line));
+            output::err(&format!("[line {}] in ", line));
             match frame.closure.function.name.as_str() {
-                "" => crate::output::err("script\n"),
-                _ => crate::output::err(&format!("{}()\n", frame.closure.function.name)),
+                "" => output::err("script\n"),
+                _ => output::err(&format!("{}()\n", frame.closure.function.name)),
             }
         }
         self.clear_stack();

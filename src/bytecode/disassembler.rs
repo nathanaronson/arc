@@ -1,4 +1,5 @@
 use crate::bytecode::{Chunk, Instruction};
+use crate::output::debug;
 
 pub(crate) struct Disassembler<'vm> {
     chunk: &'vm Chunk,
@@ -10,24 +11,24 @@ impl<'vm> Disassembler<'vm> {
     }
 
     pub(crate) fn disassemble_chunk(&self, name: &str) {
-        println!("== BEGIN {} ==", name);
+        debug(&format!("== BEGIN {} ==\n", name));
 
         for (offset, instruction) in self.chunk.code.iter().enumerate() {
             self.disassemble_instruction(offset, instruction);
         }
 
-        println!("== END {}", name);
+        debug(&format!("== END {}\n", name));
     }
 
     pub(crate) fn disassemble_instruction(&self, offset: usize, instruction: &Instruction) {
-        print!("{:04} ", offset);
+        debug(&format!("{:04} ", offset));
 
         let line = self.chunk.get_line(offset);
 
         if offset > 0 && line == self.chunk.get_line(offset - 1) {
-            print!("   | ");
+            debug("   | ");
         } else {
-            print!("{:4} ", line);
+            debug(&format!("{:4} ", line));
         }
 
         match instruction {
@@ -58,31 +59,31 @@ impl<'vm> Disassembler<'vm> {
             }
             Instruction::Loop(jump) => self.jump_instruction("OP_LOOP", offset, *jump, -1),
             Instruction::Call(arg_count) => self.byte_instruction("OP_CALL", *arg_count),
-            Instruction::Closure(constant) => println!(
-                "{:<16} {:4} {}",
+            Instruction::Closure(constant) => debug(&format!(
+                "{:<16} {:4} {}\n",
                 "OP_CLOSURE",
                 constant,
                 self.chunk.get_constant(*constant)
-            ),
+            )),
             Instruction::Return => self.simple_instruction("OP_RETURN"),
         }
     }
 
     fn constant_instruction(&self, name: &str, index: usize) {
         let value = self.chunk.get_constant(index);
-        println!("{:<16} {:4} '{}'", name, index, value);
+        debug(&format!("{:<16} {:4} '{}'\n", name, index, value));
     }
 
     fn byte_instruction(&self, name: &str, index: usize) {
-        println!("{:<16} {:4}", name, index);
+        debug(&format!("{:<16} {:4}\n", name, index));
     }
 
-    fn jump_instruction(&self, name: &str, offset: usize, jump: usize, sign: i8) {
-        let val = offset as i8 + jump as i8 * sign + 1;
-        println!("{:<16} {:4} -> {}", name, offset, val);
+    fn jump_instruction(&self, name: &str, offset: usize, jump: usize, sign: isize) {
+        let val = offset as isize + jump as isize * sign + 1;
+        debug(&format!("{:<16} {:4} -> {}\n", name, offset, val));
     }
 
     fn simple_instruction(&self, name: &str) {
-        println!("{}", name);
+        debug(&format!("{}\n", name));
     }
 }
