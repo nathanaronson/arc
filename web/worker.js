@@ -1,8 +1,9 @@
 import init, { run } from "./pkg/arc.js";
 
-const ready = init().then(() => {
-    postMessage({ type: "ready" });
-});
+const ready = init().then(
+    () => postMessage({ type: "ready" }),
+    () => postMessage({ type: "failed" }),
+);
 
 onmessage = async (event) => {
     await ready;
